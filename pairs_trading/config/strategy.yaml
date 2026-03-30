@@ -1,0 +1,85 @@
+# config/strategy.yaml
+# ─────────────────────────────────────────────────────────────────
+# Pairs Trading / Statistical Arbitrage Engine — Strategy Config
+#
+# Edit this file to customise the strategy without touching source code.
+# run_strategy.py reads these values at startup.
+# ─────────────────────────────────────────────────────────────────
+
+# ── Data ──────────────────────────────────────────────────────────
+data:
+  start_date: "2018-01-01"
+  end_date:   "2023-12-31"
+  use_cache:  true        # Cache downloaded prices as local .parquet files
+
+  # Ticker universe to screen for cointegrated pairs.
+  # The engine will test all unique pairs from this list.
+  universe:
+    # Energy
+    - XOM
+    - CVX
+    - COP
+    - EOG
+    - SLB
+    # Financials
+    - JPM
+    - BAC
+    - GS
+    - MS
+    - C
+    # Technology
+    - MSFT
+    - AAPL
+    - GOOGL
+    - META
+    - NVDA
+    # Consumer Staples
+    - PG
+    - KO
+    - PEP
+    - CL
+    - MDLZ
+    # Industrials
+    - BA
+    - HON
+    - CAT
+    - GE
+    - MMM
+
+# ── Pair Selection ────────────────────────────────────────────────
+selection:
+  formation_months: 18      # History used to estimate cointegration
+  trading_months:   12      # Out-of-sample window to trade
+  correlation_min:  0.80    # Minimum Pearson correlation (returns)
+  eg_pvalue_max:    0.05    # Engle-Granger p-value threshold
+  top_n_pairs:      5       # Maximum pairs to trade simultaneously
+
+# ── Kalman Filter ─────────────────────────────────────────────────
+kalman:
+  delta:          5.0e-5    # State noise (smaller = smoother hedge ratio)
+  obs_noise_var:  1.0e-3    # Observation noise variance
+  initial_beta:   1.0       # Prior mean for β₀
+  initial_var:    1.0       # Prior variance for β₀
+
+# ── Signal Generation ─────────────────────────────────────────────
+signals:
+  entry_z:       2.0        # |z-score| threshold to open a trade
+  exit_z:        0.5        # |z-score| threshold to close (mean reversion)
+  stop_z:        3.5        # |z-score| threshold for emergency stop-loss
+  zscore_window: 30         # Rolling window (days) for z-score normalisation
+  min_periods:   20         # Min observations before z-score is valid
+
+# ── Portfolio / Risk ──────────────────────────────────────────────
+portfolio:
+  starting_cash:     100000.0   # Initial capital ($)
+  capital_per_pair:   40000.0   # Dollars allocated per pair leg
+  commission:          0.001    # Round-trip commission per side (0.1%)
+
+# ── Output ────────────────────────────────────────────────────────
+output:
+  results_dir: "results"
+  save_trades:          true
+  save_metrics_summary: true
+  save_cointegration_report: true
+  generate_tearsheet:   true    # HTML tearsheet per pair
+  verbose_logging:      true
